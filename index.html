@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Certificado - Rap Científico</title>
+    <!-- Importación de librerías -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Animaciones para el certificado */
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .sparkle {
+            animation: sparkle 2s ease-in-out infinite;
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #fbbf24, 0 0 30px #f59e0b, 0 0 40px #d97706; }
+            50% { text-shadow: 0 0 30px #fbbf24, 0 0 40px #f59e0b, 0 0 50px #d97706; }
+        }
+        
+        .glow-text {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .certificate {
+            /* Degradado de fondo del certificado */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 8px solid #fbbf24;
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+        }
+        
+        .star {
+            color: #fbbf24;
+            filter: drop-shadow(0 0 8px #f59e0b);
+        }
+        /* Estilo para impresión, ocultando el botón de descarga */
+        @media print {
+            #downloadSection {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-4">
+
+    <!-- Custom Alert Modal (Reemplazo de alert()) -->
+    <div id="customAlert" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 transition-opacity duration-300" style="display: none;">
+        <div class="bg-red-600 text-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-center">
+            <p id="alertMessage" class="font-semibold text-lg mb-4"></p>
+            <button onclick="closeCustomAlert()" class="bg-red-800 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition">Entendido</button>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Formulario de entrada -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 mb-8 border border-white/20">
+            <h1 class="text-4xl font-bold text-center text-white mb-8 glow-text">
+                🎤 Generador de Certificado - Rap Científico 🧬
+            </h1>
+            
+            <div class="max-w-md mx-auto">
+                <label for="winnerName" class="block text-white text-lg font-semibold mb-3">
+                    Nombre del Ganador:
+                </label>
+                <input 
+                    type="text" 
+                    id="winnerName" 
+                    placeholder="Escribe el nombre aquí..."
+                    class="w-full px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 text-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent mb-4"
+                >
+                
+                <label for="voteCount" class="block text-white text-lg font-semibold mb-3">
+                    Cantidad de Votos:
+                </label>
+                <input 
+                    type="number" 
+                    id="voteCount" 
+                    placeholder="Ej: 150"
+                    min="1"
+                    class="w-full px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 text-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
+                >
+                
+                <button 
+                    onclick="generateCertificate()" 
+                    class="w-full mt-6 bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold py-3 px-6 rounded-lg hover:from-yellow-500 hover:to-orange-600 transform hover:scale-105 transition-all duration-200 shadow-lg"
+                >
+                    ✨ Generar Certificado ✨
+                </button>
+            </div>
+        </div>
+
+        <!-- Certificado -->
+        <div id="certificate" class="certificate rounded-3xl p-12 text-center relative overflow-hidden" style="display: none;">
+            <!-- Estrellas decorativas animadas -->
+            <div class="absolute top-8 left-8 star text-4xl sparkle">⭐</div>
+            <div class="absolute top-12 right-12 star text-3xl sparkle" style="animation-delay: 0.5s;">✨</div>
+            <div class="absolute bottom-8 left-12 star text-3xl sparkle" style="animation-delay: 1s;">🌟</div>
+            <div class="absolute bottom-12 right-8 star text-4xl sparkle" style="animation-delay: 1.5s;">⭐</div>
+            <div class="absolute top-1/2 left-8 star text-2xl sparkle" style="animation-delay: 0.8s;">✨</div>
+            <div class="absolute top-1/2 right-8 star text-2xl sparkle" style="animation-delay: 1.2s;">🌟</div>
+
+            <!-- Contenido del certificado -->
+            <div class="relative z-10">
+                <div class="mb-6">
+                    <h2 class="text-6xl font-bold text-yellow-300 mb-4 glow-text">
+                        🏆 FELICITACIONES 🏆
+                    </h2>
+                    <div class="text-8xl mb-6 float">🎤🧬</div>
+                </div>
+
+                <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-8 mb-6 border-2 border-yellow-300">
+                    <p class="text-2xl text-white mb-4 font-semibold">
+                        Este certificado se otorga a:
+                    </p>
+                    <h3 id="certificateName" class="text-5xl font-bold text-yellow-300 mb-6 glow-text">
+                        [NOMBRE]
+                    </h3>
+                    <p class="text-xl text-white mb-4">
+                        Por su destacada participación en el
+                    </p>
+                    <h4 class="text-3xl font-bold text-yellow-300 mb-6">
+                        🎵 CONCURSO DE RAP CIENTÍFICO 🔬
+                    </h4>
+                </div>
+
+                <div class="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl p-8 mb-6">
+                    <div class="text-6xl font-bold text-white mb-4 glow-text">
+                        ⭐ GANASTE 20 ESTRELLAS ⭐
+                    </div>
+                    <div class="flex justify-center space-x-2 text-4xl mb-4">
+                        <span class="star sparkle">⭐</span>
+                        <span class="star sparkle" style="animation-delay: 0.2s;">⭐</span>
+                        <span class="star sparkle" style="animation-delay: 0.4s;">⭐</span>
+                        <span class="star sparkle" style="animation-delay: 0.6s;">⭐</span>
+                        <span class="star sparkle" style="animation-delay: 0.8s;">⭐</span>
+                    </div>
+                    <div class="bg-white/20 rounded-xl p-4">
+                        <div class="text-3xl font-bold text-white mb-2">
+                            🗳️ CON <span id="certificateVotes" class="text-yellow-200">[VOTOS]</span> VOTOS 🗳️
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-white text-lg">
+                    <p class="mb-2">
+                        🎯 Por demostrar que **la ciencia debe ser transmitida** y que las **formas de lograrlo son infinitas**
+                    </p>
+                    <p class="text-yellow-300 font-semibold">
+                        ¡Sigue brillando como una estrella! 🌟
+                    </p>
+                </div>
+
+                <div class="mt-8 text-white/80 text-sm">
+                    <p>Fecha: <span id="currentDate"></span></p>
+                </div>
+                
+                <!-- FOOTER DENTRO DEL CERTIFICADO (Se mantiene para la descarga) -->
+                <div class="mt-6 pt-4 border-t border-white/30 text-white/60 text-xs">
+                    © 2025 | Adriana A. Barrios Rodríguez | Patología Clínica II
+                </div>
+                <!-- FIN DEL FOOTER -->
+            </div>
+        </div>
+
+        <!-- Botón de descarga -->
+        <div id="downloadSection" class="text-center mt-8" style="display: none;">
+            <p class="text-white mb-2">
+                Descarga una imagen PNG de alta calidad (sin animación)
+            </p>
+            <button 
+                onclick="downloadCertificate()" 
+                class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg transform hover:scale-105 transition-all duration-200 shadow-lg"
+            >
+                📥 Descargar Certificado (PNG)
+            </button>
+        </div>
+
+        <!-- FOOTER AÑADIDO A LA APLICACIÓN (UI) -->
+        <div class="text-center mt-12 mb-4 text-white/50 text-xs">
+            © 2025 | Adriana A. Barrios Rodríguez | Patología Clínica II
+        </div>
+        <!-- FIN FOOTER UI -->
+    </div>
+
+    <script>
+        /**
+         * Muestra una caja de alerta personalizada en lugar de alert() nativo.
+         */
+        function customAlert(message) {
+            document.getElementById('alertMessage').textContent = message;
+            document.getElementById('customAlert').style.display = 'flex';
+        }
+
+        /**
+         * Oculta la caja de alerta personalizada.
+         */
+        function closeCustomAlert() {
+            document.getElementById('customAlert').style.display = 'none';
+        }
+
+        /**
+         * Genera y muestra el certificado usando los datos del formulario.
+         */
+        function generateCertificate() {
+            const nameInput = document.getElementById('winnerName');
+            const voteInput = document.getElementById('voteCount');
+            const name = nameInput.value.trim();
+            const votes = voteInput.value.trim();
+            
+            if (!name) {
+                customAlert('¡Por favor ingresa el nombre del ganador!');
+                return;
+            }
+            
+            if (!votes || votes <= 0) {
+                customAlert('¡Por favor ingresa la cantidad de votos!');
+                return;
+            }
+            
+            // Actualizar el nombre en el certificado
+            document.getElementById('certificateName').textContent = name.toUpperCase();
+            
+            // Actualizar los votos en el certificado y formatear con separador de miles
+            document.getElementById('certificateVotes').textContent = parseInt(votes).toLocaleString('es-ES');
+            
+            // Mostrar la fecha actual
+            const today = new Date();
+            const dateString = today.toLocaleDateString('es-ES', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('currentDate').textContent = dateString;
+            
+            // Mostrar el certificado y botón de descarga
+            document.getElementById('certificate').style.display = 'block';
+            document.getElementById('downloadSection').style.display = 'block';
+            
+            // Scroll suave al certificado
+            document.getElementById('certificate').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+        
+        /**
+         * Captura el div del certificado usando html2canvas y lo descarga como PNG.
+         */
+        function downloadCertificate() {
+            const certificate = document.getElementById('certificate');
+            const certificateName = document.getElementById('certificateName').textContent;
+            
+            // Asegúrate de que el certificado esté visible antes de capturar
+            if (certificate.style.display === 'none') {
+                 customAlert('Por favor genera el certificado antes de descargarlo.');
+                 return;
+            }
+
+            // Ocultar elementos de UI si fuera necesario (aunque html2canvas es inteligente)
+            // Para fines de esta demo, capturaremos tal cual.
+
+            html2canvas(certificate, {
+                scale: 2, // Aumenta la escala para una mejor resolución
+                useCORS: true,
+                backgroundColor: null // Mantiene el fondo transparente si no fuera por el body
+            }).then(canvas => {
+                // Crear un enlace de descarga
+                const imageURL = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = imageURL;
+                a.download = `Certificado-RapCientifico-${certificateName.replace(/\s/g, '-')}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }).catch(err => {
+                console.error("Error al generar el PNG con html2canvas:", err);
+                customAlert('Hubo un problema al descargar el certificado como imagen.');
+            });
+        }
+        
+        // Permitir generar con Enter en ambos campos
+        document.getElementById('winnerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateCertificate();
+            }
+        });
+        
+        document.getElementById('voteCount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateCertificate();
+            }
+        });
+    </script>
+</body>
+</html>
